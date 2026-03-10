@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Psicólogo Gráfico 5000 - Análisis de Garabatos</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================================================================= */
+        /* 1. VARIABLES Y ESTILO GLOBAL (MODERNIZADO) */
+        /* ================================================================= */
+        :root {
+            --color-primary: #5A67D8; /* Púrpura/Azul vibrante */
+            --color-secondary: #FFC107; /* Amarillo de advertencia */
+            --color-success: #48BB78; /* Verde tranquilo */
+            --color-danger: #F56565; /* Rojo de alerta */
+            --color-bg: #F7FAFC;
+            --color-card: #FFFFFF;
+            --font-title: 'Pacifico', cursive;
+            --font-body: 'Poppins', sans-serif;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-heavy: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: #2D3748; /* Gris oscuro */
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            background-color: var(--color-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-heavy);
+            padding: 40px;
+            border-top: 8px solid var(--color-primary); /* Borde temático */
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-family: var(--font-title);
+            color: var(--color-primary);
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            font-family: var(--font-body);
+            font-size: 1.6em;
+            color: var(--color-primary);
+            border-bottom: 2px solid #E2E8F0;
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-weight: 600;
+        }
+        
+        h3 {
+            font-family: var(--font-body);
+            font-size: 1.2em;
+            color: var(--color-secondary);
+            margin-top: 30px;
+            font-weight: 600;
+        }
+
+        /* Grid principal */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .content-grid {
+                grid-template-columns: 2fr 3fr; /* Panel de entrada vs Gráficos */
+            }
+        }
+        
+        /* ================================================================= */
+        /* 2. ESTILO DE TARJETAS (COMPONENTS) */
+        /* ================================================================= */
+        .card {
+            background-color: var(--color-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: transform 0.3s ease;
+            border: 1px solid #E2E8F0;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-top: 15px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #4A5568;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--color-primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.2);
+        }
+
+        /* ================================================================= */
+        /* 3. ESTILO DE BOTONES */
+        /* ================================================================= */
+        .btn {
+            font-family: var(--font-body);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin-top: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn:disabled {
+            background-color: #A0AEC0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn--camera {
+            background-color: var(--color-danger);
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        .btn--camera-active {
+            background-color: #A0AEC0 !important; /* Gris para "detener" */
+        }
+
+        .btn--capture {
+            background-color: var(--color-primary);
+            font-size: 1.1em;
+            display: none;
+        }
+        
+        .btn--analyze {
+            background-color: var(--color-secondary);
+            margin-top: 30px;
+            font-size: 1.3em;
+        }
+
+        .btn-example-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-example {
+            font-size: 0.95em;
+            padding: 10px 15px;
+            margin: 0;
+            background-color: var(--color-success); /* Base verde */
+        }
+        .btn-example:nth-child(2) { background-color: #63B3ED; } /* Azul para Tristeza */
+        .btn-example:nth-child(3) { background-color: var(--color-danger); } /* Rojo para Enojo */
+        .btn-example:nth-child(4) { background-color: var(--color-success); } /* Verde para Calma */
+
+        /* ================================================================= */
+        /* 4. SECCIÓN DE RESULTADO Y GRÁFICOS */
+        /* ================================================================= */
+        .result-box {
+            grid-column: 1 / -1;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            background-color: #EBF8FF; /* Azul claro para el fondo */
+            border: 3px solid var(--color-primary);
+            margin-bottom: 30px;
+        }
+        
+        .result-box__emotion {
+            font-family: var(--font-title);
+            font-size: 3.5em;
+            font-weight: bold;
+            color: var(--color-danger); /* Se actualizará con JS */
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            display: block;
+            margin-top: 10px;
+        }
+
+        .chart-container {
+            height: 350px;
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            background-color: var(--color-card);
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        @media (min-width: 600px) {
+            .chart-grid {
+                grid-template-columns: 1fr 1fr; 
+            }
+        }
+        
+        /* CÁMARA y PREVIEW */
+        #video-container {
+            width: 100%;
+            max-width: 400px; 
+            margin: 15px auto;
+            border: 3px solid var(--color-primary);
+            border-radius: 12px;
+            overflow: hidden;
+            display: none; 
+            box-shadow: var(--shadow-light);
+        }
+        #camera-video {
+            width: 100%;
+            height: auto;
+            display: block;
+            background-color: #000;
+        }
+        #drawing-preview {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px;
+            border: 3px dashed var(--color-secondary);
+            border-radius: 10px;
+            margin: 20px auto;
+            object-fit: contain; 
+            display: none;
+        }
+        #camera-error {
+            color: var(--color-danger);
+            font-weight: 600;
+            padding: 10px;
+            background-color: #FFF5F5;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <h1>🧠 Psicólogo Gráfico 5000</h1>
+
+    <div class="content-grid">
+        <div id="input-panel" class="card panel">
+            <h2><i class="fas fa-camera"></i> Paso 1: Captura y Mide el Garabato</h2>
+            <p style="color: #718096; font-style: italic; font-size: 0.95em;">Usa la cámara para capturar tu dibujo o ingresa manualmente las métricas.</p>
+
+            <button class="btn btn--camera" id="btn-toggle-camera" onclick="toggleCamera()">
+                <i class="fas fa-video"></i> Iniciar Escáner Cámara
+            </button>
+            
+            <div id="video-container">
+                <video id="camera-video" autoplay playsinline></video>
+                <canvas id="camera-canvas" style="display: none;"></canvas>
+            </div>
+            
+            <button class="btn btn--capture" id="btn-take-photo" onclick="takePhoto()">
+                <i class="fas fa-magic"></i> Analizar Captura
+            </button>
+            <p id="camera-error">⚠️ Error de Cámara: Necesitas una conexión segura (HTTPS) para el acceso a la cámara.</p>
+
+            <img id="drawing-preview" src="" alt="Vista previa del dibujo">
+
+            <form id="metrics-form">
+                
+                <h3>A. Pistas de Color y Brillo</h3>
+                <div class="form-group"><label for="m1">1. Brillo (0=Oscuro, 1=Claro):</label><input type="number" id="m1" value="0.85" step="0.0001"></div>
+                <div class="form-group"><label for="m2">2. Sintonía del Color (0=Revuelto, 1=Puro):</label><input type="number" id="m2" value="0.80" step="0.0001"></div>
+                <div class="form-group"><label for="m3">3. Predominio Cálido (0=Frío, 1=Cálido):</label><input type="number" id="m3" value="0.70" step="0.0001"></div>
+                <div class="form-group"><label for="m4">4. Densidad de Tinta Oscura (0=Poca, 1=Mucha):</label><input type="number" id="m4" value="0.05" step="0.0001"></div>
+
+                <h3>B. Pistas de Composición Espacial</h3>
+                <div class="form-group"><label for="m5">5. Área Cubierta (0-1):</label><input type="number" id="m5" value="0.75" step="0.0001"></div>
+                <div class="form-group"><label for="m6">6. Desplazamiento Horizontal (0=Izq, 1=Der):</label><input type="number" id="m6" value="0.50" step="0.0001"></div>
+                <div class="form-group"><label for="m7">7. Desplazamiento Vertical (0=Abajo, 1=Arriba):</label><input type="number" id="m7" value="0.50" step="0.0001"></div>
+                <div class="form-group"><label for="m8">8. Concentración (0=Bordes, 1=Centro):</label><input type="number" id="m8" value="0.50" step="0.0001"></div>
+
+                <h3>C. Pistas de Trazado y Dinamismo</h3>
+                <div class="form-group"><label for="m9">9. Presión/Fuerza (0=Suave, 1=Fuerte):</label><input type="number" id="m9" value="0.05" step="0.0001"></div>
+                <div class="form-group"><label for="m10">10. Lineas Curvas vs. Ángulos (0=Ángulos, 1=Curvas):</label><input type="number" id="m10" value="1.0" step="0.0001"></div>
+                <div class="form-group"><label for="m11">11. Frecuencia de Líneas Repetidas (0-10):</label><input type="number" id="m11" value="1" step="1"></div>
+                <div class="form-group"><label for="m12">12. Cantidad de Borrones (0-10):</label><input type="number" id="m12" value="1" step="1"></div>
+                <div class="form-group"><label for="m13">13. Nivel de Trazos Caóticos (1-5):</label><input type="number" id="m13" value="2.0" step="0.0001"></div>
+                <div class="form-group"><label for="m14">14. Longitud Total Estimada (Píxeles, ej. 1200):</label><input type="number" id="m14" value="1200" step="1"></div>
+                <div class="form-group"><label for="m15">15. Cantidad Estimada de Formas (Objetos, ej. 15):</label><input type="number" id="m15" value="15" step="1"></div>
+
+                <button type="button" class="btn btn--analyze" onclick="analizarDibujo()">
+                    <i class="fas fa-brain"></i> INICIAR DIAGNÓSTICO PROFUNDO
+                </button>
+            </form>
+        </div>
+
+        <div>
+            <div id="resultado-diagnostico" class="result-box">
+                <h2><i class="fas fa-hand-holding-medical"></i> Paso 2: Diagnóstico Emocional</h2>
+                El diagnóstico aparecerá aquí.<br>
+                La emoción clasificada es: <span id="emocion-ganadora" class="result-box__emotion">N/A</span>
+            </div>
+
+            <div class="chart-grid">
+                <div class="card">
+                    <h2>Gráfico 1: Clasificación $k$-NN (Distancias)</h2>
+                    <p style="color: #718096; font-size: 0.9em;">Muestra la distancia al perfil ideal de cada emoción. **Más corta es mejor.**</p>
+                    <div class="chart-container"><canvas id="distanciaChart"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <h2>Gráfico 2: Perfil General (Radar)</h2>
+                    <p style="color: #718096; font-size: 0.9em;">Comparación de tu dibujo con el perfil ideal del resultado.</p>
+                    <div class="chart-container"><canvas id="radarChart"></canvas></div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h2>Gráfico 3: Desplazamiento y Concentración (Polar)</h2>
+                <p style="color: #718096; font-size: 0.9em;">Visualización de las métricas de espacio (M5-M8).</p>
+                <div class="chart-container" style="height: 300px;"><canvas id="polarChart"></canvas></div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <div class="card" style="margin-top: 40px; border-top: 4px solid var(--color-secondary);">
+        <h2><i class="fas fa-seedling"></i> Ejemplos Predefinidos</h2>
+        <p style="color: #718096;">Utiliza estos perfiles para probar el modelo al instante y ver cómo reacciona a los arquetipos emocionales.</p>
+        <div class="btn-example-group">
+            <button class="btn btn-example" onclick="cargarEjemplo('FELICIDAD')"><i class="far fa-smile-beam"></i> Feliz</button>
+            <button class="btn btn-example" onclick="cargarEjemplo('TRISTEZA')"><i class="far fa-sad-tear"></i> Triste</button>
+            <button class="btn btn-example" onclick="cargarEjemplo('ENOJO')"><i class="far fa-angry"></i> Enojado</button>
+            <button class="btn btn-example" onclick="cargarEjemplo('CALMA')"><i class="far fa-meh"></i> Calmo</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // =================================================================
+    // CÓDIGO DE CÁMARA (Lógica de inicio/detención simplificada)
+    // =================================================================
+    const video = document.getElementById('camera-video');
+    const videoContainer = document.getElementById('video-container');
+    const canvas = document.getElementById('camera-canvas');
+    const btnToggle = document.getElementById('btn-toggle-camera');
+    const btnShot = document.getElementById('btn-take-photo');
+    const errorDisplay = document.getElementById('camera-error');
+    let currentStream = null;
+
+    function startCamera() {
+        // Omite la lógica de parada si ya está corriendo para simplificar.
+        errorDisplay.style.display = 'none'; 
+        btnToggle.disabled = true;
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                currentStream = stream;
+                video.srcObject = stream;
+                videoContainer.style.display = 'block';
+                btnToggle.textContent = '⏹ Detener Escáner';
+                btnToggle.classList.add('btn--camera-active');
+                btnShot.style.display = 'block';
+                btnToggle.disabled = false;
+            })
+            .catch(err => {
+                console.error("Error al acceder a la cámara:", err);
+                errorDisplay.style.display = 'block';
+                btnShot.style.display = 'none';
+                btnToggle.disabled = false;
+            });
+    }
+
+    function stopCamera() {
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+            currentStream = null;
+        }
+        videoContainer.style.display = 'none';
+        btnToggle.textContent = '📸 Iniciar Escáner Cámara';
+        btnToggle.classList.remove('btn--camera-active');
+        btnShot.style.display = 'none';
+    }
+
+    function toggleCamera() {
+        if (currentStream) {
+            stopCamera();
+        } else {
+            startCamera();
+        }
+    }
+
+    function takePhoto() {
+        if (!currentStream) {
+            alert("La cámara no está activa.");
+            return;
+        }
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(blob => {
+            if (blob) {
+                const photoFile = new File([blob], "drawing_capture.png", { type: "image/png" });
+                manejarFoto(photoFile);
+            } else {
+                alert("Error al capturar la imagen.");
+            }
+        }, 'image/png');
+    }
+    
+    // Función de manejo de foto (simula el análisis y carga el formulario)
+    function manejarFoto(file) {
+        const preview = document.getElementById('drawing-preview');
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+
+        try {
+            const datosGenerados = simularAnalisisIA(file);
+            cargarDatosEnFormulario(datosGenerados);
+            analizarDibujo();
+        } catch (error) {
+            alert("Error al simular el análisis de IA: " + error.message);
+        }
+    }
+
+    function simularAnalisisIA(file) {
+        const randomness = Math.random() * 0.15; // Ruido aleatorio
+        
+        // Simulación basada en un perfil por defecto (e.g., Calma) con ruido
+        const baseProfile = PLANTILLAS_EMOCIONALES.CALMA; 
+
+        const datosGenerados = [];
+        for (let i = 0; i < 15; i++) {
+            let baseVal = baseProfile.data[i];
+            let noise = (Math.random() - 0.5) * randomness;
+            
+            // Revertir normalización para inputs específicos si es necesario para simulación
+            if (i === 13) baseVal *= FACTOR_M14; // Longitud
+            if (i === 14) baseVal *= FACTOR_M15; // Cant. Formas
+
+            let finalVal = baseVal + noise;
+            
+            // Asegurar que valores como 0-1 no se salgan demasiado
+            if (i < 8 && finalVal > 1) finalVal = 1;
+            if (i < 8 && finalVal < 0) finalVal = 0;
+
+            datosGenerados.push(finalVal);
+        }
+        return datosGenerados;
+    }
+
+
+    // =================================================================
+    // CÓDIGO DE CLASIFICACIÓN AVANZADA (k-NN, Normalización, Gráficos)
+    // =================================================================
+    
+    // Factores de escalado para métricas de magnitud
+    const FACTOR_M14 = 1500; // Longitud Total de Líneas (Original 1200)
+    const FACTOR_M15 = 20;   // Cantidad de Dibujos Distintos (Original 15)
+
+    // Perfiles Emocionales Normalizados
+    const PLANTILLAS_EMOCIONALES = {
+        FELICIDAD: {
+            color: '#FFD700', data: [0.85, 0.80, 0.70, 0.05, 0.75, 0.50, 0.60, 0.75, 0.05, 1.0, 1, 1, 2.0, 1200 / FACTOR_M14, 15 / FACTOR_M15]
+        },
+        TRISTEZA: {
+            color: '#1E90FF', data: [0.25, 0.95, 0.20, 0.55, 0.30, 0.50, 0.30, 0.40, 0.15, 0.5, 3, 3, 1.2, 400 / FACTOR_M14, 5 / FACTOR_M15]
+        },
+        ENOJO: {
+            color: '#DC143C', data: [0.50, 0.40, 0.90, 0.30, 0.90, 0.40, 0.70, 0.90, 0.50, 0.2, 8, 8, 4.0, 2500 / FACTOR_M14, 30 / FACTOR_M15]
+        },
+        CALMA: {
+            color: '#48BB78', data: [0.70, 0.90, 0.30, 0.10, 0.55, 0.50, 0.50, 0.50, 0.02, 1.0, 0, 0, 1.0, 600 / FACTOR_M14, 10 / FACTOR_M15]
+        }
+    };
+
+    const ETIQUETAS_METRICAS = [
+        "1. Brillo", "2. Sintonía Color", "3. Predominio Cálido", "4. Densidad Tinta Oscura",
+        "5. Área Cubierta", "6. Desplazamiento Horizontal", "7. Desplazamiento Vertical", "8. Concentración",
+        "9. Presión/Fuerza", "10. Curvas vs. Ángulos", "11. Frecuencia Repetida", "12. Cant. Borrones",
+        "13. Nivel Caótico", "14. Longitud Total (Norm.)", "15. Cant. Formas (Norm.)"
+    ];
+    
+    const METRICAS_ESPACIALES = ["Área Cubierta", "Concentración", "Desplazamiento Horizontal", "Desplazamiento Vertical"];
+
+    let distanciaChartInstance = null;
+    let radarChartInstance = null;
+    let polarChartInstance = null;
+    
+    // Mantenemos las instancias de los gráficos
+    const chartInstances = {};
+    
+    // Función para obtener los datos del formulario (sin normalizar)
+    function obtenerDatosDelFormulario() {
+        const datos = [];
+        for (let i = 1; i <= 15; i++) { // Ahora solo hay 15 métricas
+            let inputElement = document.getElementById(`m${i}`);
+            let valorStr = inputElement.value.trim();
+
+            if (valorStr === "" || isNaN(parseFloat(valorStr))) {
+                throw new Error(`El campo ${ETIQUETAS_METRICAS[i-1]} está vacío o no es un número válido.`);
+            }
+            
+            datos.push(parseFloat(valorStr));
+        }
+        return datos;
+    }
+
+    // NUEVA FUNCIÓN: Normalización Min-Max Dinámica
+    // Esto hace que la escala de todas las métricas sea 0-1, lo que es CRUCIAL para la Distancia Euclidiana.
+    function normalizarDatosParaCalculo(datosOriginales) {
+        const datosNormalizados = [...datosOriginales];
+        
+        // 1. Normalización por factor (métricas M14 y M15)
+        datosNormalizados[13] /= FACTOR_M14; 
+        datosNormalizados[14] /= FACTOR_M15; 
+        
+        // 2. Normalización Min-Max (para métricas que no son 0-1 por defecto, como M11-M13)
+        // Usaremos límites pre-definidos para M11-M13 para evitar que un solo dato distorsione la escala.
+        
+        const MIN_MAX = {
+            m11: {min: 0, max: 10}, // Frecuencia Repetida
+            m12: {min: 0, max: 10}, // Cant. Borrones
+            m13: {min: 1, max: 5}   // Nivel Caótico
+        };
+        
+        // M11 (Índice 10 en el array 0-indexed)
+        datosNormalizados[10] = Math.min(1, Math.max(0, (datosOriginales[10] - MIN_MAX.m11.min) / (MIN_MAX.m11.max - MIN_MAX.m11.min)));
+        
+        // M12 (Índice 11)
+        datosNormalizados[11] = Math.min(1, Math.max(0, (datosOriginales[11] - MIN_MAX.m12.min) / (MIN_MAX.m12.max - MIN_MAX.m12.min)));
+        
+        // M13 (Índice 12)
+        datosNormalizados[12] = Math.min(1, Math.max(0, (datosOriginales[12] - MIN_MAX.m13.min) / (MIN_MAX.m13.max - MIN_MAX.m13.min)));
+
+        return datosNormalizados;
+    }
+    
+    function cargarDatosEnFormulario(datosOriginales) {
+        for (let i = 1; i <= 15; i++) {
+            // Se asume que los datos originales ya están en la escala de input (sin normalizar por factor)
+            // Se necesita hacer la conversión inversa para M14 y M15 si la fuente fueran datos normalizados
+            // Como simularAnalisisIA ya regresa valores en escala original, esto es directo.
+            document.getElementById(`m${i}`).value = datosOriginales[i - 1].toFixed(4);
+        }
+    }
+    
+    // Función central de diagnóstico (usando k-NN)
+    function diagnosticarDibujo(datos_nuevo_dibujo, k = 3) {
+        const distancias = [];
+        for (const emocion in PLANTILLAS_EMOCIONALES) {
+            const plantilla = PLANTILLAS_EMOCIONALES[emocion].data;
+            const distancia = calcularDistanciaEuclidiana(datos_nuevo_dibujo, plantilla);
+            distancias.push({ emocion, distancia });
+        }
+
+        // Ordenar por distancia (menor a mayor)
+        distancias.sort((a, b) => a.distancia - b.distancia);
+
+        // Implementación k-NN
+        const vecinos = distancias.slice(0, k);
+        const conteo = {};
+        let emocionGanadora = 'INCIERTO';
+        let maxVotos = -1;
+
+        for (const vecino of vecinos) {
+            conteo[vecino.emocion] = (conteo[vecino.emocion] || 0) + 1;
+            if (conteo[vecino.emocion] > maxVotos) {
+                maxVotos = conteo[vecino.emocion];
+                emocionGanadora = vecino.emocion;
+            }
+        }
+        
+        // Obtener la distancia del ganador real (no solo el vecino más cercano)
+        const distanciaGanadora = distancias.find(d => d.emocion === emocionGanadora).distancia;
+        
+        const distanciasMapa = distancias.reduce((acc, curr) => {
+            acc[curr.emocion] = curr.distancia;
+            return acc;
+        }, {});
+
+        return {
+            ganador: emocionGanadora,
+            distanciaGanadora: distanciaGanadora,
+            distancias: distanciasMapa
+        };
+    }
+    
+    function analizarDibujo() {
+        try {
+            const datosDibujoOriginales = obtenerDatosDelFormulario();
+            const datosDibujoNormalizados = normalizarDatosParaCalculo(datosDibujoOriginales);
+            const diagnostico = diagnosticarDibujo(datosDibujoNormalizados);
+            const emocionGanadoraKey = diagnostico.ganador;
+            const colorGanador = PLANTILLAS_EMOCIONALES[emocionGanadoraKey].color;
+            
+            if (emocionGanadoraKey === 'INCIERTO' || diagnostico.distanciaGanadora === Infinity) {
+                throw new Error("Clasificación $k$-NN no concluyente o métricas inválidas.");
+            }
+            
+            // Revertir la normalización de la plantilla ganadora para el gráfico de radar
+            const plantillaGanadoraNormalizada = PLANTILLAS_EMOCIONALES[emocionGanadoraKey].data;
+            const plantillaGanadoraOriginal = [...plantillaGanadoraNormalizada];
+            plantillaGanadoraOriginal[13] = plantillaGanadoraOriginal[13] * FACTOR_M14; 
+            plantillaGanadoraOriginal[14] = plantillaGanadoraOriginal[14] * FACTOR_M15; 
+            
+            // Revertir normalización Min-Max para el Radar (M11, M12, M13)
+            const MIN_MAX = {
+                m11: {min: 0, max: 10}, 
+                m12: {min: 0, max: 10}, 
+                m13: {min: 1, max: 5}   
+            };
+            
+            // M11 (Índice 10)
+            plantillaGanadoraOriginal[10] = plantillaGanadoraOriginal[10] * (MIN_MAX.m11.max - MIN_MAX.m11.min) + MIN_MAX.m11.min;
+            // M12 (Índice 11)
+            plantillaGanadoraOriginal[11] = plantillaGanadoraOriginal[11] * (MIN_MAX.m12.max - MIN_MAX.m12.min) + MIN_MAX.m12.min;
+            // M13 (Índice 12)
+            plantillaGanadoraOriginal[12] = plantillaGanadoraOriginal[12] * (MIN_MAX.m13.max - MIN_MAX.m13.min) + MIN_MAX.m13.min;
+
+            // Mostrar resultado
+            const resultadoHTML = document.getElementById('resultado-diagnostico');
+            resultadoHTML.innerHTML = `
+                <h2><i class="fas fa-hand-holding-medical"></i> Paso 2: Diagnóstico Emocional</h2>
+                <p>La emoción clasificada es: <span id="emocion-ganadora" class="result-box__emotion" style="color: ${colorGanador};">${emocionGanadoraKey}</span></p>
+                <p style="font-size: 1em;">Distancia media del clasificador: **${diagnostico.distanciaGanadora.toFixed(4)}**</p>
+            `;
+            
+            // Renderizar gráficos
+            renderDistanciaChart(diagnostico.distancias);
+            renderRadarChart(datosDibujoOriginales, plantillaGanadoraOriginal, emocionGanadoraKey, colorGanador);
+            renderPolarChart(datosDibujoOriginales.slice(4, 8), emocionGanadoraKey);
+
+        } catch (error) {
+            alert("Error en el análisis: " + error.message);
+            console.error("Detalle del Error:", error);
+            document.getElementById('emocion-ganadora').textContent = "¡ERROR!";
+            document.getElementById('resultado-diagnostico').innerHTML = `
+                <h2><i class="fas fa-hand-holding-medical"></i> Paso 2: Diagnóstico Emocional</h2>
+                <p>La emoción clasificada es: <span id="emocion-ganadora" class="result-box__emotion" style="color: var(--color-danger);">¡ERROR!</span></p>
+                <p style="font-size: 1em; color: var(--color-danger);">${error.message}</p>
+            `;
+            // Destruir gráficos en caso de error
+            if (chartInstances.distancia) chartInstances.distancia.destroy();
+            if (chartInstances.radar) chartInstances.radar.destroy();
+            if (chartInstances.polar) chartInstances.polar.destroy();
+        }
+    }
+
+
+    // =================================================================
+    // FUNCIONES AUXILIARES
+    // =================================================================
+    
+    function calcularDistanciaEuclidiana(vectorA, vectorB) {
+        if (vectorA.length !== vectorB.length) return Infinity;
+        let sumaCuadrados = 0;
+        for (let i = 0; i < vectorA.length; i++) {
+            sumaCuadrados += Math.pow(vectorA[i] - vectorB[i], 2);
+        }
+        return Math.sqrt(sumaCuadrados);
+    }
+    
+    function cargarEjemplo(emocion) {
+        const plantillaNormalizada = PLANTILLAS_EMOCIONALES[emocion].data;
+        if (!plantillaNormalizada) return;
+        
+        // Des-normalizar por factor para cargar en el input
+        const valoresParaInput = [...plantillaNormalizada];
+        valoresParaInput[13] = valoresParaInput[13] * FACTOR_M14; 
+        valoresParaInput[14] = valoresParaInput[14] * FACTOR_M15; 
+        
+        // Des-normalizar Min-Max para cargar en el input (M11, M12, M13)
+        const MIN_MAX = {
+            m11: {min: 0, max: 10}, 
+            m12: {min: 0, max: 10}, 
+            m13: {min: 1, max: 5}   
+        };
+        valoresParaInput[10] = valoresParaInput[10] * (MIN_MAX.m11.max - MIN_MAX.m11.min) + MIN_MAX.m11.min;
+        valoresParaInput[11] = valoresParaInput[11] * (MIN_MAX.m12.max - MIN_MAX.m12.min) + MIN_MAX.m12.min;
+        valoresParaInput[12] = valoresParaInput[12] * (MIN_MAX.m13.max - MIN_MAX.m13.min) + MIN_MAX.m13.min;
+
+        cargarDatosEnFormulario(valoresParaInput);
+        stopCamera(); 
+        analizarDibujo();
+    }
+    
+    // =================================================================
+    // FUNCIONES DE RENDERING DE GRÁFICOS
+    // =================================================================
+
+    function renderDistanciaChart(distancias) {
+        if (chartInstances.distancia) chartInstances.distancia.destroy();
+        const ctx = document.getElementById('distanciaChart').getContext('2d');
+        const etiquetas = Object.keys(distancias);
+        const datos = Object.values(distancias);
+        const colores = etiquetas.map(e => PLANTILLAS_EMOCIONALES[e].color);
+
+        chartInstances.distancia = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: etiquetas,
+                datasets: [{
+                    label: 'Distancia Euclidiana Normalizada',
+                    data: datos,
+                    backgroundColor: colores,
+                    borderColor: '#fff',
+                    borderWidth: 1
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, reverse: true } } // Menor distancia es mejor (arriba)
+            }
+        });
+    }
+
+    function renderRadarChart(datosDibujo, plantillaGanadora, emocionGanadoraKey, colorGanador) {
+        if (chartInstances.radar) chartInstances.radar.destroy();
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        const labels = ETIQUETAS_METRICAS.map(l => l.substring(l.indexOf('.') + 2).replace('(Norm.)', ''));
+        const allData = [...datosDibujo, ...plantillaGanadora];
+        const maxVal = Math.max(...allData) * 1.1; 
+
+        chartInstances.radar = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { 
+                        label: 'Tu Dibujo', 
+                        data: datosDibujo, 
+                        backgroundColor: 'rgba(90, 103, 216, 0.5)', // Color primario
+                        borderColor: '#5A67D8', 
+                        borderWidth: 2 
+                    },
+                    { 
+                        label: `Perfil Ideal de ${emocionGanadoraKey}`, 
+                        data: plantillaGanadora, 
+                        backgroundColor: Chart.helpers.color(colorGanador).alpha(0.5).rgbString(),
+                        borderColor: colorGanador, 
+                        borderWidth: 2 
+                    }
+                ]
+            },
+            options: {
+                elements: { line: { tension: 0.1 } },
+                scales: { r: { suggestedMin: 0, suggestedMax: maxVal, ticks: { display: false } } },
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    function renderPolarChart(datosEspaciales, emocionGanadoraKey) {
+        if (chartInstances.polar) chartInstances.polar.destroy();
+        const ctx = document.getElementById('polarChart').getContext('2d');
+        const labels = METRICAS_ESPACIALES; // Área Cubierta, Concentración, Desp. Horiz., Desp. Vert.
+        const colorGanador = PLANTILLAS_EMOCIONALES[emocionGanadoraKey].color;
+        
+        chartInstances.polar = new Chart(ctx, {
+            type: 'polarArea',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: datosEspaciales,
+                    backgroundColor: [
+                        Chart.helpers.color(colorGanador).alpha(0.8).rgbString(),
+                        Chart.helpers.color(colorGanador).alpha(0.6).rgbString(),
+                        Chart.helpers.color(colorGanador).alpha(0.4).rgbString(),
+                        Chart.helpers.color(colorGanador).alpha(0.2).rgbString()
+                    ],
+                    borderColor: colorGanador,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        suggestedMin: 0,
+                        suggestedMax: 1,
+                        ticks: {
+                            display: false
+                        }
+                    }
+                },
+                legend: {
+                    position: 'right'
+                },
+                title: {
+                    display: true,
+                    text: 'Métricas de Espacio (0-1)'
+                }
+            }
+        });
+    }
+
+
+    // Inicializar la página cargando el ejemplo "FELICIDAD" al inicio
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarEjemplo('FELICIDAD');
+    });
+
+</script>
+
+</body>
+</html>
